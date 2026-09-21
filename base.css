@@ -1,0 +1,163 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+:root {
+  /* Overlay layers */
+  --z-overlay: 400;
+
+  --z-spotlight: 1000; /* Tutorial spotlights/guided help */
+
+  /* System layers */
+  --z-critical: 2000; /* Critical system notifications */
+
+  /* spacing */
+  --spacing-1: 0.25rem;
+  --spacing-2: 0.5rem;
+  --spacing-3: 0.75rem;
+  --spacing-4: 1rem;
+  --spacing-6: 1.5rem;
+  --spacing-8: 2rem;
+  --spacing-12: 3rem;
+  --spacing-16: 4rem;
+  --spacing-20: 5rem;
+}
+
+:root {
+  /* ------------------------------------------------------------------ *
+   * StatEdge Design System — base palette, verbatim from tokens/colors.css.
+   * Kept as bare HSL triplets so tints and alphas compose:
+   *   hsl(var(--se-accent) / 0.15)
+   * ------------------------------------------------------------------ */
+  --se-navy-950: 218 60% 5%;
+  --se-navy-900: 218 55% 7%;
+  --se-navy-800: 218 50% 9%;
+  --se-navy-700: 218 45% 12%;
+  --se-navy-600: 218 40% 17%;
+  --se-blue-600: 215 90% 50%;
+  --se-blue-500: 210 100% 62%;
+  --se-blue-900: 220 70% 16%;
+  --se-orange-500: 24 96% 56%;
+  --se-orange-400: 32 100% 64%;
+  --se-green-500: 142 55% 42%;
+  --se-green-400: 142 65% 55%;
+  --se-red-500: 0 75% 55%;
+  --se-white: 210 40% 98%;
+  --se-slate-400: 215 22% 68%;
+
+  /* Brand roles, in the design system's own vocabulary */
+  --se-accent: var(--se-orange-500);      /* the emphasis / CTA colour */
+  --se-accent-glow: var(--se-orange-400);
+  --se-primary: var(--se-blue-600);       /* data lines, secondary emphasis */
+  --se-primary-glow: var(--se-blue-500);
+  --se-green: var(--se-green-500);
+  --se-green-glow: var(--se-green-400);
+  --se-border: var(--se-navy-600);
+  --se-input: 218 40% 14%;
+
+  /* Gradients, verbatim from the design system */
+  --gradient-hero:
+    radial-gradient(ellipse 60% 50% at 70% 0%, hsl(215 80% 25% / 0.55), transparent 70%),
+    radial-gradient(ellipse 40% 40% at 20% 30%, hsl(24 96% 40% / 0.18), transparent 70%),
+    linear-gradient(180deg, hsl(218 60% 6%), hsl(218 60% 4%));
+  --gradient-primary: linear-gradient(135deg, hsl(var(--se-blue-600)), hsl(var(--se-blue-500)));
+  --gradient-accent: linear-gradient(135deg, hsl(var(--se-orange-500)), hsl(var(--se-orange-400)));
+  --gradient-accent-soft: linear-gradient(135deg, hsl(var(--se-orange-500) / 0.15), hsl(var(--se-orange-400) / 0.05));
+  --gradient-panel: linear-gradient(160deg, hsl(var(--se-navy-800) / 0.85), hsl(218 60% 6% / 0.92));
+  --gradient-stroke: linear-gradient(135deg, hsl(var(--se-blue-600) / 0.5), hsl(var(--se-orange-500) / 0.5));
+  --gradient-divider: linear-gradient(90deg, transparent, hsl(var(--se-orange-500) / 0.4), transparent);
+  --gradient-text: linear-gradient(180deg, hsl(var(--se-white)), hsl(215 25% 80%));
+
+  /* ------------------------------------------------------------------ *
+   * Floot semantic tokens, derived from the brand palette above.
+   * NOTE the one vocabulary clash: StatEdge's "accent" (orange) is the CTA
+   * colour, so it lands on --primary here; StatEdge's "primary" (blue) is
+   * secondary emphasis, so it lands on --info. See
+   * static/__dev/notes/statedge-design-system.md.
+   * ------------------------------------------------------------------ */
+  --background: hsl(var(--se-navy-950));
+  --foreground: hsl(var(--se-white));
+
+  --surface: hsl(var(--se-navy-900));
+  --surface-foreground: hsl(var(--se-white));
+  --sidebar: hsl(218 58% 6%);
+  --sidebar-foreground: hsl(var(--se-white));
+  --card: hsl(var(--se-navy-800));
+  --card-foreground: hsl(var(--se-white));
+  --popup: hsl(var(--se-navy-900));
+  --popup-foreground: hsl(var(--se-white));
+
+  --primary: hsl(var(--se-orange-500));
+  --primary-foreground: hsl(var(--se-navy-950));
+  --secondary: hsl(218 40% 14%);
+  --secondary-foreground: hsl(var(--se-white));
+  --accent: hsl(var(--se-navy-700));
+  --accent-foreground: hsl(var(--se-white));
+  --muted: hsl(218 35% 12%);
+  --muted-foreground: hsl(var(--se-slate-400));
+
+  --success: hsl(var(--se-green-500));
+  --success-foreground: hsl(210 40% 98%);
+  --error: hsl(var(--se-red-500));
+  --error-foreground: hsl(210 40% 98%);
+  --warning: hsl(var(--se-orange-400));
+  --warning-foreground: hsl(var(--se-navy-950));
+  --info: hsl(var(--se-blue-600));
+  --info-foreground: hsl(210 40% 98%);
+  --info-hover: hsl(var(--se-blue-500));
+  --info-active: hsl(212 95% 70%);
+
+  --border: hsl(var(--se-navy-600));
+
+  --font-family-base: 'Inter', system-ui, sans-serif;
+  --font-family-display: 'Space Grotesk', system-ui, sans-serif;
+  /* Several seeded kit components (Sheet, Accordion) reference this name. */
+  --font-family-heading: 'Space Grotesk', system-ui, sans-serif;
+  --font-family-monospace: 'JetBrains Mono', ui-monospace, monospace;
+  --font-family-cursive: 'Space Grotesk', system-ui, sans-serif;
+
+  /* Shadows — the design system's soft, colour-keyed glows. No hard drops. */
+  --shadow: 0 2px 10px -4px hsl(218 80% 2% / 0.8);
+  --shadow-md: var(--shadow-panel);
+  --shadow-lg: var(--shadow-elevated);
+  --shadow-focus: 0 0 0 3px hsl(var(--se-accent) / 0.35);
+
+  --shadow-glow-accent: 0 0 50px hsl(var(--se-accent) / 0.4);
+  --shadow-glow-primary: 0 0 60px hsl(215 90% 55% / 0.45);
+  --shadow-glow-green: 0 0 40px hsl(var(--se-green) / 0.4);
+  --shadow-elevated: 0 30px 80px -20px hsl(218 80% 2% / 0.85), 0 0 0 1px hsl(218 50% 20% / 0.3);
+  --shadow-panel: 0 12px 50px -12px hsl(218 80% 2% / 0.7), inset 0 1px 0 hsl(210 40% 98% / 0.06);
+  --shadow-card-hover: 0 24px 60px -20px hsl(218 80% 2% / 0.7), 0 0 0 1px hsl(var(--se-accent) / 0.2);
+
+  /* Radii — design system scale. Base is 14px; never sharp corners on a panel. */
+  --radius-sm: 0.4375rem;
+  --radius: 0.6875rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.5rem;
+  --radius-full: 9999px;
+
+  /* Tracking + motion curves from the design system */
+  --tracking-tight: -0.02em;
+  --tracking-wide: 0.15em;
+  --tracking-widest: 0.22em;
+
+  --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animation-duration-fast: 200ms;
+  --animation-duration-normal: 300ms;
+  --animation-duration-slow: 500ms;
+
+  /* Charts — blue leads (data lines), orange for emphasis series */
+  --chart-color-1: hsl(var(--se-blue-500));
+  --chart-color-2: hsl(var(--se-orange-500));
+  --chart-color-3: hsl(var(--se-green-500));
+  --chart-color-4: hsl(var(--se-orange-400));
+  --chart-color-5: hsl(var(--se-blue-600));
+}
+
+/*
+ * The StatEdge Design System is navy dark-only, and so is this app: :root above
+ * already holds the dark values. This block exists so the platform's theme
+ * switch cannot break the brand — toggling it is a no-op by design.
+ */
+.dark {
+}

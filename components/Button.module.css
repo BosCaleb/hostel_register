@@ -1,0 +1,256 @@
+@layer base {
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-2);
+    font-family: var(--font-family-base);
+    font-weight: 500;
+    border-radius: var(--radius);
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--animation-duration-normal) var(--ease-smooth),
+      border-color var(--animation-duration-normal) var(--ease-smooth),
+      color var(--animation-duration-normal) var(--ease-smooth),
+      transform var(--animation-duration-normal) var(--ease-smooth),
+      box-shadow var(--animation-duration-normal) var(--ease-smooth);
+    outline: none;
+    border: 1px solid transparent;
+    position: relative;
+  }
+
+  /* Focus styles - high contrast for accessibility */
+  .button:focus-visible {
+    box-shadow:
+      0 0 0 2px var(--background),
+      0 0 0 4px var(--primary);
+    outline: none;
+  }
+
+  /* Size variants - ensuring proper touch targets */
+  .sm {
+    height: 1.5rem;
+    padding: 0 var(--spacing-2);
+    font-size: 0.875rem;
+  }
+
+  .md {
+    height: 2.5rem;
+    padding: 0 var(--spacing-3);
+    font-size: 0.9375rem;
+  }
+
+  .lg {
+    height: 3rem;
+    padding: 0 var(--spacing-4);
+    font-size: 1rem;
+    border-radius: var(--radius-md);
+  }
+
+  /* Icon button sizes */
+  .icon,
+  .icon-md {
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+  }
+
+  .icon-sm {
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+  }
+
+  .icon-lg {
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border-radius: var(--radius-md);
+  }
+
+  /* Icon sizing */
+  .button svg {
+    flex-shrink: 0;
+  }
+
+  .sm svg,
+  .icon-sm svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .md svg,
+  .icon svg,
+  .icon-md svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .lg svg,
+  .icon-lg svg {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  /* Primary — the StatEdge accent CTA: orange gradient on navy text, with the
+     glow shadow. Hover lifts and intensifies the glow; never a colour invert. */
+  .primary {
+    background: var(--gradient-accent);
+    color: var(--primary-foreground);
+    border-color: transparent;
+    font-weight: 600;
+    box-shadow: 0 0 30px hsl(var(--se-accent) / 0.28);
+    --spinner-color: var(--primary-foreground);
+  }
+
+  .primary:hover {
+    box-shadow: 0 0 50px hsl(var(--se-accent) / 0.5);
+    transform: translateY(-2px);
+  }
+
+  .primary:active {
+    transform: translateY(0);
+    box-shadow: 0 0 24px hsl(var(--se-accent) / 0.35);
+  }
+
+  .secondary {
+    background-color: var(--secondary);
+    color: var(--secondary-foreground);
+    border-color: var(--border);
+    --spinner-color: var(--secondary-foreground);
+  }
+
+  .secondary:hover {
+    background-color: hsl(var(--se-navy-700));
+    border-color: hsl(var(--se-accent) / 0.35);
+  }
+
+  .secondary:active {
+    background-color: hsl(var(--se-navy-800));
+  }
+
+  /* Destructive - White text on solid red (high contrast) */
+  .destructive {
+    background-color: var(--error);
+    color: var(--error-foreground);
+    border-color: var(--error);
+    --spinner-color: var(--error-foreground);
+  }
+
+  .destructive:hover {
+    background-color: color-mix(in oklch, var(--error) 90%, var(--error-foreground));
+    border-color: color-mix(in oklch, var(--error) 90%, var(--error-foreground));
+  }
+
+  .destructive:active {
+    background-color: color-mix(in oklch, var(--error) 85%, var(--error-foreground));
+    border-color: color-mix(in oklch, var(--error) 85%, var(--error-foreground));
+  }
+
+  .destructive:focus-visible {
+    box-shadow:
+      0 0 0 2px var(--background),
+      0 0 0 4px var(--error);
+  }
+
+  /* Outline — the system's "outline-glow": a blurred navy chip whose border
+     brightens to accent on hover. Reads as a secondary action, not a warning. */
+  .outline {
+    background-color: hsl(var(--se-navy-800) / 0.5);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border-color: var(--border);
+    color: var(--foreground);
+    --spinner-color: var(--primary);
+  }
+
+  .outline:hover {
+    border-color: hsl(var(--se-accent) / 0.6);
+    color: var(--primary);
+    transform: translateY(-2px);
+  }
+
+  .outline:active {
+    transform: translateY(0);
+    background-color: hsl(var(--se-navy-700) / 0.7);
+  }
+
+  /* Ghost - minimal until interaction, darkening toward the secondary surface */
+  .ghost {
+    background-color: transparent;
+    border-color: transparent;
+    color: var(--muted-foreground);
+    --spinner-color: var(--primary);
+  }
+
+  .ghost:hover {
+    background-color: var(--secondary);
+    color: var(--foreground);
+  }
+
+  .ghost:active {
+    background-color: hsl(var(--se-navy-700));
+  }
+
+  /* Link - Brand color text, underline on hover */
+  .link {
+    background-color: transparent;
+    color: var(--primary);
+    height: auto;
+    padding: 0;
+    text-decoration: none;
+    border: none;
+    border-radius: 0;
+    min-height: 2.75rem; /* Ensure touch target height */
+    display: inline-flex;
+    align-items: center;
+    --spinner-color: var(--primary);
+  }
+
+  .link:hover {
+    text-decoration: underline;
+    color: color-mix(in oklch, var(--primary) 90%, var(--primary-foreground));
+    background-color: transparent;
+  }
+
+  .link:active {
+    color: color-mix(in oklch, var(--primary) 85%, var(--primary-foreground));
+    background-color: transparent;
+  }
+
+  .link:focus-visible {
+    box-shadow: 0 0 0 2px var(--primary);
+    outline: none;
+    border-radius: 0.25rem;
+  }
+
+  /* Disabled — the system's rule: 50% opacity, pointer events removed. */
+  .disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+    box-shadow: none;
+    transform: none;
+  }
+
+  /* Dark mode - colors automatically adjust due to CSS variable system */
+    :global(.dark) .primary:focus-visible,
+  :global(.dark) .outline:focus-visible,
+  :global(.dark) .ghost:focus-visible {
+    box-shadow:
+      0 0 0 2px var(--background),
+      0 0 0 4px var(--primary);
+  }
+
+    :global(.dark) .destructive:focus-visible {
+    box-shadow:
+      0 0 0 2px var(--background),
+      0 0 0 4px var(--error);
+  }
+
+    :global(.dark) .link:focus-visible {
+    box-shadow: 0 0 0 2px var(--primary);
+  }
+}

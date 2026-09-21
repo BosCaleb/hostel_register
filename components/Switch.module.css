@@ -1,0 +1,55 @@
+@layer base {
+  .root {
+    all: unset;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    width: 42px;
+    height: 24px;
+    background-color: hsl(var(--se-navy-600));
+    border-radius: var(--radius-full);
+    transition: background-color var(--animation-duration-normal) ease;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    flex-shrink: 0;
+  }
+
+  .root:hover {
+    background-color: hsl(218 35% 24%);
+  }
+
+  .root:focus-visible {
+    box-shadow: var(--shadow-focus);
+  }
+
+  .root[data-state="checked"] {
+    background: var(--gradient-accent);
+    box-shadow: 0 0 16px hsl(var(--se-accent) / 0.35);
+  }
+
+  .root[data-state="checked"]:hover {
+    box-shadow: 0 0 24px hsl(var(--se-accent) / 0.5);
+  }
+
+  .thumb {
+    display: block;
+    width: 20px;
+    height: 20px;
+    background-color: hsl(var(--se-white));
+    border-radius: var(--radius-full);
+    box-shadow: 0 1px 3px hsl(218 80% 2% / 0.6);
+    transition: transform var(--animation-duration-normal)
+      cubic-bezier(0.16, 1, 0.3, 1);
+    transform: translateX(2px);
+    will-change: transform;
+  }
+
+  .root[data-state="checked"] .thumb {
+    transform: translateX(20px);
+  }
+
+  .root[data-disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}

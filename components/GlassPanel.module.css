@@ -1,0 +1,27 @@
+.panel {
+  position: relative;
+  background: var(--gradient-panel);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-panel);
+  transition:
+    border-color var(--animation-duration-slow) var(--ease-smooth),
+    box-shadow var(--animation-duration-slow) var(--ease-smooth),
+    transform var(--animation-duration-slow) var(--ease-smooth);
+}
+
+/* Dense tabular content reads noisy through glass — the system reserves an
+   opaque card for exactly this. */
+.solid {
+  background: var(--card);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.hoverAccent:hover {
+  border-color: hsl(var(--se-accent) / 0.4);
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-4px);
+}

@@ -1,0 +1,80 @@
+@layer base {
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-full);
+    gap: var(--spacing-1);
+    padding: 0.2rem 0.7rem;
+    font-family: var(--font-family-monospace);
+    font-size: 0.625rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-wide);
+    line-height: 1.4;
+    white-space: nowrap;
+    transition: background-color var(--animation-duration-fast) ease-in-out;
+    cursor: default;
+    user-select: none;
+  }
+
+  .primary {
+    background-color: hsl(var(--se-accent) / 0.15);
+    color: var(--primary);
+    border: 1px solid hsl(var(--se-accent) / 0.35);
+  }
+
+  .primary:hover {
+    background-color: hsl(var(--se-accent) / 0.22);
+  }
+
+  .destructive {
+    background-color: color-mix(in srgb, var(--error) 15%, var(--surface));
+    color: var(--error);
+    border: 1px solid color-mix(in srgb, var(--error) 20%, var(--surface));
+  }
+
+  .destructive:hover {
+    background-color: color-mix(in srgb, var(--error) 25%, var(--surface));
+  }
+
+  .secondary {
+    background-color: var(--muted);
+    color: var(--secondary-foreground);
+    border: 1px solid var(--border);
+  }
+
+  .secondary:hover {
+    background-color: var(--secondary);
+  }
+
+  .outline {
+    background-color: transparent;
+    color: var(--foreground);
+    border: 1px solid var(--border);
+  }
+
+  .outline:hover {
+    background-color: color-mix(in srgb, var(--foreground) 5%, transparent);
+  }
+
+  .success {
+    background-color: color-mix(in srgb, var(--success) 15%, var(--surface));
+    color: var(--success);
+    border: 1px solid color-mix(in srgb, var(--success) 20%, var(--surface));
+  }
+
+  .success:hover {
+    background-color: color-mix(in srgb, var(--success) 25%, var(--surface));
+  }
+
+  .warning {
+    background-color: color-mix(in srgb, var(--warning) 15%, var(--surface));
+    color: var(--warning);
+    border: 1px solid color-mix(in srgb, var(--warning) 20%, var(--surface));
+  }
+
+  .warning:hover {
+    background-color: color-mix(in srgb, var(--warning) 25%, var(--surface));
+  }
+}

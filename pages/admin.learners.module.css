@@ -1,0 +1,150 @@
+/* ---------- banner ---------- */
+
+.warn {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  padding: var(--spacing-4);
+  margin-bottom: var(--spacing-4);
+  border-color: hsl(var(--se-orange-500) / 0.4);
+}
+
+.warnIcon {
+  width: 1.4rem;
+  height: 1.4rem;
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.warnText {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* ---------- list ---------- */
+
+.searchRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.searchIcon {
+  position: absolute;
+  left: var(--spacing-3);
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+
+.searchInput {
+  height: 3rem;
+  font-size: 1.0625rem;
+  padding-left: 2.6rem;
+  width: 100%;
+}
+
+.listLoading {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.rowSkeleton {
+  height: 4rem;
+  border-radius: 0;
+}
+
+.listEmpty {
+  padding: var(--spacing-8) var(--spacing-4);
+  text-align: center;
+}
+
+.listEmptyText {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.tagOut {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.tagWarn {
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  font-weight: 700;
+  color: var(--warning);
+}
+
+.tagMuted {
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: hsl(var(--se-slate-400) / 0.7);
+}
+
+/* ---------- guardian cards ---------- */
+
+.guardianCard {
+  padding: var(--spacing-4);
+  margin-bottom: var(--spacing-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: hsl(var(--se-navy-900) / 0.5);
+}
+
+.guardianHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  margin-bottom: var(--spacing-4);
+}
+
+.guardianIndex {
+  font-family: var(--font-family-monospace);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-widest);
+  color: var(--primary);
+}
+
+.saveHint {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+  max-width: 36ch;
+}
+
+/* ---------- error ---------- */
+
+.errorPanel {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
+  padding: var(--spacing-4);
+  border-color: hsl(var(--se-red-500) / 0.45);
+}
+
+.errorPanelIcon {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--error);
+  flex-shrink: 0;
+}
+
+.errorPanelBody {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--muted-foreground);
+}

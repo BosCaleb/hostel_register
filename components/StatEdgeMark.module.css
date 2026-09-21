@@ -1,0 +1,81 @@
+/* ---------- lockup: icon + live wordmark ---------- */
+
+.lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  /* Sized from the parent's height so callers can keep setting `height`. */
+  height: 1.75rem;
+}
+
+.lockupIcon {
+  display: block;
+  height: 100%;
+  width: auto;
+  flex-shrink: 0;
+}
+
+.lockupWord {
+  font-family: var(--font-family-display);
+  font-weight: 700;
+  font-size: 1.15rem;
+  line-height: 1;
+  letter-spacing: var(--tracking-tight);
+  color: var(--foreground);
+  white-space: nowrap;
+}
+
+/* ---------- icon alone ---------- */
+
+.icon {
+  display: block;
+  height: 2rem;
+  width: auto;
+}
+
+/* ---------- "Powered by" footer treatment ---------- */
+
+.powered {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  /* Was 0.75 — at footer size that read as absent. Quiet, not invisible. */
+  opacity: 0.85;
+  transition: opacity var(--animation-duration-normal) var(--ease-smooth);
+}
+
+.powered:hover {
+  opacity: 1;
+}
+
+.poweredLabel {
+  font-family: var(--font-family-monospace);
+  font-size: 0.5625rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+
+.poweredLockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.poweredIcon {
+  display: block;
+  height: 1.25rem;
+  width: auto;
+}
+
+.poweredWord {
+  font-family: var(--font-family-display);
+  font-weight: 700;
+  font-size: 0.875rem;
+  line-height: 1;
+  letter-spacing: var(--tracking-tight);
+  color: var(--foreground);
+  white-space: nowrap;
+}

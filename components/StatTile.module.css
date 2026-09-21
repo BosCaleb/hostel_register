@@ -1,0 +1,65 @@
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  padding: var(--spacing-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--gradient-panel);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-panel);
+}
+
+.label {
+  font-family: var(--font-family-monospace);
+  font-size: 0.625rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--muted-foreground);
+}
+
+.value {
+  font-family: var(--font-family-display);
+  font-variant-numeric: tabular-nums;
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: var(--tracking-tight);
+  color: var(--foreground);
+}
+
+.caption {
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+.orange {
+  border-color: hsl(var(--se-accent) / 0.4);
+}
+.orange .value {
+  color: var(--primary);
+}
+
+.blue {
+  border-color: hsl(var(--se-primary) / 0.45);
+}
+.blue .value {
+  color: hsl(var(--se-primary-glow));
+}
+
+.green {
+  border-color: hsl(var(--se-green) / 0.4);
+}
+.green .value {
+  color: var(--success);
+}
+
+.red {
+  border-color: hsl(var(--se-red-500) / 0.45);
+  box-shadow: var(--shadow-panel), 0 0 30px hsl(var(--se-red-500) / 0.14);
+}
+.red .value {
+  color: var(--error);
+}

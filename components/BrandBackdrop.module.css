@@ -1,0 +1,49 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.glow {
+  position: absolute;
+  inset: 0;
+}
+
+.grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(hsl(215 80% 50% / 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(215 80% 50% / 0.06) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, black, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, black, transparent 80%);
+}
+
+/* Kiosk: the full hero gradient from the design system. */
+.hero .glow {
+  background: var(--gradient-hero);
+}
+
+/* Admin: one soft blue glow off the top-left, well under the content. The
+   marketing orange wash is dropped here — it fights the overdue red. */
+.ambient .glow {
+  background: radial-gradient(
+    ellipse 70% 55% at 12% -10%,
+    hsl(215 80% 25% / 0.4),
+    transparent 70%
+  );
+}
+
+.ambient .grid {
+  opacity: 0.45;
+  background-size: 72px 72px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop {
+    opacity: 0.8;
+  }
+}

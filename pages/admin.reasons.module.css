@@ -1,0 +1,109 @@
+/* ---------- banner ---------- */
+
+.note {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  padding: var(--spacing-4);
+  margin-bottom: var(--spacing-4);
+}
+
+.noteIcon {
+  width: 1.4rem;
+  height: 1.4rem;
+  color: var(--info);
+  flex-shrink: 0;
+}
+
+.noteText {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* ---------- list ---------- */
+
+.listLoading {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.rowSkeleton {
+  height: 4rem;
+  border-radius: 0;
+}
+
+.listEmpty {
+  padding: var(--spacing-8) var(--spacing-4);
+  text-align: center;
+}
+
+.listEmptyText {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.tagUses {
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--muted-foreground);
+}
+
+.tagMuted {
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: hsl(var(--se-slate-400) / 0.7);
+}
+
+/* ---------- detail ---------- */
+
+.badgeIcon {
+  width: 0.85rem;
+  height: 0.85rem;
+  flex-shrink: 0;
+}
+
+.previewLine {
+  margin: var(--spacing-2) 0 0;
+  padding: var(--spacing-3) var(--spacing-4);
+  border-left: 3px solid hsl(var(--se-primary) / 0.7);
+  border-radius: var(--radius-sm);
+  background: hsl(var(--se-blue-900) / 0.35);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.usageLine {
+  margin: var(--spacing-2) 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+}
+
+/* ---------- error ---------- */
+
+.errorPanel {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
+  padding: var(--spacing-4);
+  border-color: hsl(var(--se-red-500) / 0.45);
+}
+
+.errorPanelIcon {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--error);
+  flex-shrink: 0;
+}
+
+.errorPanelBody {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--muted-foreground);
+}
