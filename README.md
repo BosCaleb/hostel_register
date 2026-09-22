@@ -1,6 +1,6 @@
 # Hostel Register (StatEdge)
 
-Source export of the Floot project `7dacc57f-811e-43b0-afa2-eaa2e8c18031`, taken 21 September 2026.
+Source export of the Floot project `7dacc57f-811e-43b0-afa2-eaa2e8c18031`, taken 21–22 September 2026.
 
 Floot has no one-click source export. These files were read through Floot's tools and written out one by one. Each file was then checked against the character count Floot reports for it.
 
@@ -17,9 +17,7 @@ This follows Floot's project structure:
 
 ## What's in it
 
-222 of 251 files are included, and every included file matches Floot exactly. That covers all the app code: pages, endpoints, helpers, base.css, static files and every runtime component.
-
-29 UI-kit showcase files (`components/*.example.tsx`) are missing. They are demo pages only and nothing in the app imports them. Floot's daily build-action limit was hit partway through reading them. They are listed in `MISSING_EXAMPLES.txt`.
+All 251 of the project's files are here. Each one was checked exactly against the character count Floot reports for it. The count includes the 37 UI-kit showcase files (`components/*.example.tsx`), which are demo pages that the app itself doesn't use.
 
 ## Known issues
 
