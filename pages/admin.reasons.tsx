@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { Badge } from "../components/Badge";
 import { Button } from "../components/Button";
+import { Checkbox } from "../components/Checkbox";
 import { Input } from "../components/Input";
 import { Skeleton } from "../components/Skeleton";
 import { Switch } from "../components/Switch";
@@ -44,7 +45,21 @@ type Draft = {
   expectedMinutes: string;
   sortOrder: string;
   isActive: boolean;
+  /** Weekday digits, 0 = Sunday. Empty = this reason is never set automatically. */
+  autoDays: string;
+  autoStart: string;
+  autoEnd: string;
 };
+
+const WEEK = [
+  ["1", "Mon"],
+  ["2", "Tue"],
+  ["3", "Wed"],
+  ["4", "Thu"],
+  ["5", "Fri"],
+  ["6", "Sat"],
+  ["0", "Sun"],
+] as const;
 
 const emptyDraft = (): Draft => ({
   id: null,
@@ -54,6 +69,9 @@ const emptyDraft = (): Draft => ({
   expectedMinutes: "",
   sortOrder: "100",
   isActive: true,
+  autoDays: "",
+  autoStart: "",
+  autoEnd: "",
 });
 
 const toDraft = (reason: AdminReason): Draft => ({
@@ -64,6 +82,9 @@ const toDraft = (reason: AdminReason): Draft => ({
   expectedMinutes: reason.expectedMinutes ? String(reason.expectedMinutes) : "",
   sortOrder: String(reason.sortOrder),
   isActive: reason.isActive,
+  autoDays: reason.autoDays ?? "",
+  autoStart: reason.autoStart ?? "",
+  autoEnd: reason.autoEnd ?? "",
 });
 
 const AdminReasonsPage = () => {
@@ -115,6 +136,9 @@ const AdminReasonsPage = () => {
         expectedMinutes: minutes ? Number(minutes) : null,
         sortOrder: Number(draft.sortOrder || "100"),
         isActive: draft.isActive,
+        autoDays: draft.autoDays || null,
+        autoStart: draft.autoDays ? draft.autoStart : null,
+        autoEnd: draft.autoDays ? draft.autoEnd : null,
       });
       toast.success(draft.id ? "Changes saved." : "Reason added.");
       setSelectedId(result.id);
@@ -125,6 +149,10 @@ const AdminReasonsPage = () => {
   };
 
   const selectedReason = reasons.find((r) => r.id === selectedId) ?? null;
+
+  // With any day ticked, both times are needed and the end must come after the start.
+  const autoValid =
+    !draft?.autoDays || (Boolean(draft.autoStart) && Boolean(draft.autoEnd) && draft.autoStart < draft.autoEnd);
 
   return (
     <>
@@ -254,7 +282,7 @@ const AdminReasonsPage = () => {
                 <FieldGrid>
                   <DetailField
                     label="Expected back (minutes)"
-                    hint="Used to flag a learner as overdue on the live board. Leave blank for open-ended."
+                    hint="The learner turns red on the live board after this. When it is longer than the school limit, it is also how long they may be away before they are flagged for review, so give an out weekend its full length: 72 hours is 4320."
                   >
                     <Input
                       type="number"
@@ -280,6 +308,55 @@ const AdminReasonsPage = () => {
                     A learner choosing this is expected back in{" "}
                     <strong>{formatMinutes(Number(draft.expectedMinutes))}</strong>, and turns red on the
                     board after that.
+                  </p>
+                )}
+              </DetailSection>
+
+              <DetailSection
+                title="Set automatically"
+                hint="For exits that happen at the same time every day, such as leaving for school. A fingerprint sign-out on a ticked day, between the two times, gets this reason by itself and never waits on the board."
+              >
+                <div className={styles.dayRow}>
+                  {WEEK.map(([digit, name]) => (
+                    <label key={digit} className={styles.dayPick}>
+                      <Checkbox
+                        checked={draft.autoDays.includes(digit)}
+                        onChange={(e) =>
+                          setDraft({
+                            ...draft,
+                            autoDays: e.target.checked
+                              ? draft.autoDays + digit
+                              : draft.autoDays.replace(digit, ""),
+                          })
+                        }
+                      />
+                      {name}
+                    </label>
+                  ))}
+                </div>
+                {draft.autoDays && (
+                  <FieldGrid>
+                    <DetailField label="From">
+                      <Input
+                        type="time"
+                        className={styles.timeInput}
+                        value={draft.autoStart}
+                        onChange={(e) => setDraft({ ...draft, autoStart: e.target.value })}
+                      />
+                    </DetailField>
+                    <DetailField label="Until">
+                      <Input
+                        type="time"
+                        className={styles.timeInput}
+                        value={draft.autoEnd}
+                        onChange={(e) => setDraft({ ...draft, autoEnd: e.target.value })}
+                      />
+                    </DetailField>
+                  </FieldGrid>
+                )}
+                {!autoValid && (
+                  <p className={styles.previewLine}>
+                    Enter both times, with &ldquo;Until&rdquo; later than &ldquo;From&rdquo;.
                   </p>
                 )}
               </DetailSection>
@@ -320,7 +397,7 @@ const AdminReasonsPage = () => {
                 <Button
                   size="lg"
                   onClick={() => void save()}
-                  disabled={!draft.label.trim() || saveMutation.isPending}
+                  disabled={!draft.label.trim() || !autoValid || saveMutation.isPending}
                 >
                   {saveMutation.isPending ? "Saving…" : "Save changes"}
                 </Button>

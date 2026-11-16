@@ -61,6 +61,8 @@ export const sendMovementSms = async (movementId: number): Promise<MovementSmsSu
     .selectFrom("movements")
     .where("movements.id", "=", movementId)
     .innerJoin("learners", "learners.id", "movements.learnerId")
+    .innerJoin("hostels", "hostels.id", "learners.hostelId")
+    .innerJoin("schools", "schools.id", "hostels.schoolId")
     .leftJoin("reasons", "reasons.id", "movements.reasonId")
     .select([
       "movements.id as movementId",
@@ -68,9 +70,11 @@ export const sendMovementSms = async (movementId: number): Promise<MovementSmsSu
       "movements.recordedAt",
       "movements.expectedReturnAt",
       "movements.reasonLabel",
+      "movements.closedByMovementId",
       "learners.id as learnerId",
       "learners.firstName",
       "learners.lastName",
+      "schools.name as schoolName",
       "reasons.notifyParents",
     ])
     .executeTakeFirst();
@@ -78,6 +82,9 @@ export const sendMovementSms = async (movementId: number): Promise<MovementSmsSu
   if (!movement) return empty;
   if (movement.direction !== "out") return empty;
   if (!movement.notifyParents) return empty;
+  // The learner is already back (the reason was set late, or the sign-out was
+  // added afterwards): telling parents now would only alarm them.
+  if (movement.closedByMovementId !== null) return empty;
 
   const already = await db
     .selectFrom("smsMessages")
@@ -100,7 +107,7 @@ export const sendMovementSms = async (movementId: number): Promise<MovementSmsSu
   const expected = movement.expectedReturnAt ? new Date(movement.expectedReturnAt) : null;
 
   const body = [
-    `${settings.school_name}: ${movement.firstName} ${movement.lastName} signed OUT of the hostel at ${formatTime(recordedAt)} (${formatDay(recordedAt)}).`,
+    `${movement.schoolName}: ${movement.firstName} ${movement.lastName} signed OUT of the hostel at ${formatTime(recordedAt)} (${formatDay(recordedAt)}).`,
     `Reason: ${movement.reasonLabel ?? "Not given"}.`,
     expected ? `Expected back ${formatTime(expected)}.` : null,
   ]

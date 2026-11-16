@@ -1,18 +1,19 @@
 import { z } from "zod";
 import superjson from "superjson";
-import type { MovementSmsSummary } from "../../helpers/sendMovementSms";
 
 export const schema = z.object({
-  movementId: z.number().int().positive(),
+  /** One sign-out, or many at once after a bulk exit. */
+  movementIds: z.array(z.number().int().positive()).min(1).max(500),
   reasonId: z.number().int().positive(),
 });
 
 export type InputType = z.infer<typeof schema>;
 
 export type OutputType = {
-  movementId: number;
+  updated: number;
   reasonLabel: string;
-  sms: MovementSmsSummary;
+  smsSent: number;
+  smsFailed: number;
 };
 
 export const postResolveReason = async (

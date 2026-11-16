@@ -13,6 +13,11 @@ export type AdminReason = {
   expectedMinutes: number | null;
   sortOrder: number;
   isActive: boolean;
+  /** Weekday digits (0 = Sunday) on which a fingerprint sign-out gets this reason automatically. */
+  autoDays: string | null;
+  /** "HH:MM" in hostel time. */
+  autoStart: string | null;
+  autoEnd: string | null;
   usageCount: number;
 };
 

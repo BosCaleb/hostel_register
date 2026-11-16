@@ -1,8 +1,22 @@
 import superjson from "superjson";
+import { sql } from "kysely";
 import { db } from "../../helpers/db";
-import type { OutLearner, OutputType, RecentMovement, RosterEntry } from "./board_GET.schema";
+import { requireSchool } from "../../helpers/auth";
+import type { LateReturn, OutLearner, OutputType, RecentMovement, RosterEntry } from "./board_GET.schema";
+
+/**
+ * The moment a sign-out becomes one to look into: the school's limit after it
+ * was recorded, or the reason's expected return if that is later (so "Out
+ * weekend" is simply a reason with a long expected time).
+ */
+const flagAt = sql<Date>`greatest(
+  movements.recorded_at + make_interval(mins => schools.default_max_away_minutes),
+  coalesce(movements.expected_return_at, movements.recorded_at)
+)`;
 
 export async function handle(request: Request) {
+  const me = await requireSchool(request);
+  if (me instanceof Response) return me;
   try {
     const now = Date.now();
 
@@ -11,7 +25,11 @@ export async function handle(request: Request) {
     const openRows = await db
       .selectFrom("movements")
       .innerJoin("learners", "learners.id", "movements.learnerId")
+      .innerJoin("hostels", "hostels.id", "learners.hostelId")
+      .innerJoin("schools", "schools.id", "hostels.schoolId")
       .leftJoin("reasons", "reasons.id", "movements.reasonId")
+      .leftJoin("users as recorder", "recorder.id", "movements.recordedByUserId")
+      .where("learners.hostelId", "in", me.hostelIds)
       .where("movements.direction", "=", "out")
       .where("movements.closedByMovementId", "is", null)
       .where("learners.isActive", "=", true)
@@ -22,6 +40,9 @@ export async function handle(request: Request) {
         "movements.recordedAt",
         "movements.expectedReturnAt",
         "movements.reasonId",
+        "movements.reasonSetByUserId",
+        "movements.method",
+        "movements.reviewedAt",
         "learners.id as learnerId",
         "learners.code",
         "learners.firstName",
@@ -29,6 +50,8 @@ export async function handle(request: Request) {
         "learners.grade",
         "learners.house",
         "reasons.notifyParents",
+        "recorder.displayName as recordedBy",
+        flagAt.as("flagAt"),
       ])
       .execute();
 
@@ -64,12 +87,54 @@ export async function handle(request: Request) {
         pendingReason: row.reasonId === null,
         smsSent: forThis.filter((s) => s.status === "sent").length,
         smsFailed: forThis.filter((s) => s.status === "failed").length,
+        method: row.method,
+        recordedBy: row.recordedBy,
+        // A reason nobody chose was set by the reason's time window.
+        reasonAuto: row.reasonId !== null && row.reasonSetByUserId === null && row.method === "fingerprint",
+        flagAt: new Date(row.flagAt),
+        reviewed: row.reviewedAt !== null,
       };
     });
+
+    // Learners who are back, but stayed away past their limit and nobody has looked into it yet.
+    const lateRows = await db
+      .selectFrom("movements")
+      .innerJoin("movements as closing", "closing.id", "movements.closedByMovementId")
+      .innerJoin("learners", "learners.id", "movements.learnerId")
+      .innerJoin("hostels", "hostels.id", "learners.hostelId")
+      .innerJoin("schools", "schools.id", "hostels.schoolId")
+      .where("learners.hostelId", "in", me.hostelIds)
+      .where("movements.direction", "=", "out")
+      .where("movements.reviewedAt", "is", null)
+      .where(sql<boolean>`closing.recorded_at > ${flagAt}`)
+      .orderBy("closing.recordedAt", "desc")
+      .limit(50)
+      .select([
+        "movements.id as movementId",
+        "movements.reasonLabel",
+        "movements.recordedAt",
+        "closing.recordedAt as returnedAt",
+        "learners.id as learnerId",
+        "learners.firstName",
+        "learners.lastName",
+        flagAt.as("flagAt"),
+      ])
+      .execute();
+
+    const lateReturns: LateReturn[] = lateRows.map((row) => ({
+      movementId: row.movementId,
+      learnerId: row.learnerId,
+      learnerName: `${row.firstName} ${row.lastName}`,
+      reasonLabel: row.reasonLabel,
+      recordedAt: new Date(row.recordedAt),
+      returnedAt: new Date(row.returnedAt),
+      flagAt: new Date(row.flagAt),
+    }));
 
     const recentRows = await db
       .selectFrom("movements")
       .innerJoin("learners", "learners.id", "movements.learnerId")
+      .where("learners.hostelId", "in", me.hostelIds)
       .orderBy("movements.recordedAt", "desc")
       .orderBy("movements.id", "desc")
       .limit(20)
@@ -100,6 +165,7 @@ export async function handle(request: Request) {
     // without leaving the screen, so this replaces the old bare head-count.
     const activeLearners = await db
       .selectFrom("learners")
+      .where("hostelId", "in", me.hostelIds)
       .where("isActive", "=", true)
       .orderBy("lastName", "asc")
       .orderBy("firstName", "asc")
@@ -142,6 +208,11 @@ export async function handle(request: Request) {
           notifyParents: open?.notifyParents ?? false,
           smsSent: open?.smsSent ?? 0,
           smsFailed: open?.smsFailed ?? 0,
+          method: open?.method ?? null,
+          recordedBy: open?.recordedBy ?? null,
+          reasonAuto: open?.reasonAuto ?? false,
+          flagAt: open?.flagAt ?? null,
+          reviewed: open?.reviewed ?? false,
           guardians: guardianRows
             .filter((g) => g.learnerId === learner.id)
             .map((g) => ({
@@ -172,6 +243,7 @@ export async function handle(request: Request) {
       superjson.stringify({
         out,
         roster,
+        lateReturns,
         recent,
         counts: {
           boarders,

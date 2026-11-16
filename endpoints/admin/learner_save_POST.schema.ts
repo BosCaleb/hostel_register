@@ -3,6 +3,8 @@ import superjson from "superjson";
 
 export const schema = z.object({
   id: z.number().int().positive().nullable().optional(),
+  /** Needed only when the user has more than one hostel. */
+  hostelId: z.number().int().positive().nullable().optional(),
   code: z.string().trim().min(1, "A learner code is required.").max(32),
   firstName: z.string().trim().min(1, "First name is required.").max(80),
   lastName: z.string().trim().min(1, "Last name is required.").max(80),

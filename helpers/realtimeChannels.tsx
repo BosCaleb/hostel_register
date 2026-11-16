@@ -14,8 +14,8 @@ export const channels = {
    * id = the device's externalId, e.g. "HIK-MAIN-001".
    */
   door: (id: string | number) => "door:" + id,
-  /** Every recorded sign-in / sign-out, for the supervisor's live board. */
-  board: () => "board:live",
+  /** Every recorded sign-in / sign-out in one school, for its supervisors' live boards. */
+  board: (schoolId: number) => "board:" + schoolId,
   room: (id: string | number) => "room:" + id,
   user: (userId: string) => "user:" + userId,
   // Presence channel — subscribers get a live roster (who's online). The reserved

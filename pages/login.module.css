@@ -1,0 +1,74 @@
+.page {
+  position: relative;
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-family-base);
+  display: grid;
+  place-items: center;
+  padding: var(--spacing-6) var(--spacing-4);
+}
+
+.panel {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 26rem;
+  padding: var(--spacing-8) var(--spacing-6);
+  display: grid;
+  gap: var(--spacing-3);
+}
+
+.logo {
+  height: 2rem;
+  width: auto;
+  justify-self: start;
+}
+
+.title {
+  margin: var(--spacing-2) 0 0;
+  font-family: var(--font-family-heading);
+  font-size: 1.75rem;
+  line-height: 1.15;
+}
+
+.lede {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 1rem;
+}
+
+.form {
+  display: grid;
+  gap: var(--spacing-2);
+  margin-top: var(--spacing-3);
+}
+
+.form input {
+  box-sizing: border-box;
+  height: 3rem;
+  font-size: 1.0625rem;
+}
+
+.form button {
+  margin-top: var(--spacing-3);
+}
+
+.label {
+  margin-top: var(--spacing-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.error {
+  margin: var(--spacing-2) 0 0;
+  color: var(--error);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.help {
+  margin: var(--spacing-2) 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}

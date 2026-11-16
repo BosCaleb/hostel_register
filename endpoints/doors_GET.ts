@@ -1,27 +1,28 @@
 import superjson from "superjson";
 import { db } from "../helpers/db";
-import { getAppSettings } from "../helpers/getAppSettings";
+import { requireSchool } from "../helpers/auth";
 import type { OutputType } from "./doors_GET.schema";
 
 export async function handle(request: Request) {
+  const me = await requireSchool(request);
+  if (me instanceof Response) return me;
   try {
     // Note: webhookToken is deliberately NOT selected — it is a device secret
     // and belongs only to the admin device screen.
     const doors = await db
       .selectFrom("devices")
+      .where("hostelId", "in", me.hostelIds)
       .where("isActive", "=", true)
       .orderBy("id", "asc")
       .select(["id", "name", "location", "externalId"])
       .execute();
 
-    const settings = await getAppSettings();
-
     return new Response(
       superjson.stringify({
         doors,
         branding: {
-          schoolName: settings.school_name,
-          hostelName: settings.hostel_name,
+          schoolName: me.school?.name ?? "",
+          hostelName: me.hostels.length === 1 ? me.hostels[0].name : "",
         },
       } satisfies OutputType),
     );

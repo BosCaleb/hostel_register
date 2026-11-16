@@ -1,45 +1,35 @@
 import { createToken } from "@floot/realtime";
 import superjson from "superjson";
+import { db } from "../../helpers/db";
+import { requireSchool } from "../../helpers/auth";
+import { channels } from "../../helpers/realtimeChannels";
 
-// Mints a realtime token for the current connection. Who the user is and which
-// channels they may access are both yours to set.
-//
-// Identity (userId — what presence reports as online). Pick a source:
-//  - logged-in: read your session, e.g.
-//      const userId = (await getServerSession(request))?.user.id;
-//  - anonymous: an id you generate (crypto.randomUUID()). To keep it stable across
-//      reconnects, persist it — e.g. set + read a cookie here, or have the client
-//      store it and send it (see the next option).
-//  - from the client: add fields to the schema (token_POST.schema), read them off
-//      the request body here, and pass them where RealtimeClient calls
-//      postRealtimeToken().
 const json = (data: unknown, status = 200) =>
   new Response(superjson.stringify(data), {
     status,
     headers: { "Content-Type": "application/json" },
   });
 
+// Mints a realtime token for a signed-in user. They may listen to their own
+// school's board and to the doors of their own hostels, and nothing else.
 export async function handle(request: Request) {
-  // This app has no user accounts yet: it runs on hostel-owned tablets on the
-  // school's own network. Every connection is an anonymous viewer of the two
-  // in-house channels. When staff logins are added, derive userId from the
-  // session and grant "door:<their door>" / the board only to supervisors.
-  const userId = `kiosk_${crypto.randomUUID()}`;
+  const me = await requireSchool(request);
+  if (me instanceof Response) return me;
 
-  // Grant only the channels this user may access, matching your channels.* builders.
-  // Shared rooms: ["room:*", "__presence:*"] is enough — the room code is the join secret.
-  // Private/role-scoped apps (logins, per-user data): grant specific ids from the
-  // session/role — e.g. an operator gets the team/presence channels, a customer gets
-  // only its own thread. Don't grant a blanket "topic:*" or an internal presence
-  // channel to everyone; that's how every user ends up subscribed to every thread.
-  const channels: string[] = ["door:*", "board:live"];
-  if (channels.length === 0) {
-    return json({ error: "Realtime: set channel grants in _realtime/token" }, 500);
-  }
+  const doors = await db
+    .selectFrom("devices")
+    .where("hostelId", "in", me.hostelIds)
+    .where("externalId", "is not", null)
+    .select("externalId")
+    .execute();
 
-  const result = await createToken({ userId, channels, ttlSeconds: 3600 });
+  const result = await createToken({
+    userId: `user_${me.userId}`,
+    channels: [channels.board(me.schoolId), ...doors.map((d) => channels.door(d.externalId as string))],
+    ttlSeconds: 3600,
+  });
   if (!result.ok) {
     return json({ error: result.error.message }, 500);
   }
-  return json({ token: result.token, wssEndpoint: result.wssEndpoint, userId });
+  return json({ token: result.token, wssEndpoint: result.wssEndpoint, userId: `user_${me.userId}` });
 }

@@ -22,6 +22,26 @@ export type OutLearner = {
   pendingReason: boolean;
   smsSent: number;
   smsFailed: number;
+  method: "fingerprint" | "code" | "manual";
+  /** The staff member who entered this sign-out by hand. */
+  recordedBy: string | null;
+  /** True when the reason's time window chose the reason, not a person. */
+  reasonAuto: boolean;
+  /** Still out after this moment means flagged for review. */
+  flagAt: Date;
+  /** A supervisor has already looked into this sign-out. */
+  reviewed: boolean;
+};
+
+/** A learner who is back, but stayed away past their limit and has not been reviewed. */
+export type LateReturn = {
+  movementId: number;
+  learnerId: number;
+  learnerName: string;
+  reasonLabel: string | null;
+  recordedAt: Date;
+  returnedAt: Date;
+  flagAt: Date;
 };
 
 /**
@@ -54,6 +74,12 @@ export type RosterEntry = {
   notifyParents: boolean;
   smsSent: number;
   smsFailed: number;
+  /** The five below describe the open sign-out; see OutLearner. Null or false when the learner is in. */
+  method: "fingerprint" | "code" | "manual" | null;
+  recordedBy: string | null;
+  reasonAuto: boolean;
+  flagAt: Date | null;
+  reviewed: boolean;
   guardians: {
     id: number;
     name: string;
@@ -77,6 +103,7 @@ export type OutputType = {
   out: OutLearner[];
   /** Every active boarder, out-learners first. Drives the live board's list. */
   roster: RosterEntry[];
+  lateReturns: LateReturn[];
   recent: RecentMovement[];
   counts: {
     boarders: number;

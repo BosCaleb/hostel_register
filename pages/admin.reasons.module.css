@@ -107,3 +107,25 @@
   font-size: 1rem;
   color: var(--muted-foreground);
 }
+
+/* ---------- automatic reason ---------- */
+
+.dayRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2) var(--spacing-4);
+  margin-bottom: var(--spacing-3);
+}
+
+.timeInput {
+  box-sizing: border-box;
+}
+
+.dayPick {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  min-height: 2.75rem;
+  font-size: 1rem;
+  cursor: pointer;
+}

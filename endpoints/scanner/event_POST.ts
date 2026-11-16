@@ -32,7 +32,7 @@ export async function handle(request: Request) {
       .selectFrom("devices")
       .where("webhookToken", "=", token)
       .where("isActive", "=", true)
-      .select(["id", "name", "externalId"])
+      .select(["id", "name", "externalId", "hostelId"])
       .executeTakeFirst();
 
     if (!device) {
@@ -69,11 +69,13 @@ export async function handle(request: Request) {
 
     const personId = event.employeeNo;
 
+    // A person number only means something on this scanner's own hostel.
     const learner = await db
       .selectFrom("learners")
       .where("fingerprintId", "=", personId)
+      .where("hostelId", "=", device.hostelId)
       .where("isActive", "=", true)
-      .select(["id", "code", "firstName", "lastName", "grade", "house"])
+      .select(["id", "firstName", "lastName"])
       .executeTakeFirst();
 
     if (!learner) {
@@ -89,45 +91,27 @@ export async function handle(request: Request) {
       } satisfies OutputType);
     }
 
-    const last = await db
-      .selectFrom("movements")
-      .where("learnerId", "=", learner.id)
-      .orderBy("recordedAt", "desc")
-      .orderBy("id", "desc")
-      .select(["direction", "reasonLabel", "recordedAt"])
-      .executeTakeFirst();
+    // The scan is the proof the learner passed the door, so it is recorded at
+    // once in both directions. A sign-out with no automatic reason waits on the
+    // supervisor's board until one is set; parents are told only then.
+    const receipt = await recordMovement({
+      learnerId: learner.id,
+      direction: "auto",
+      method: "fingerprint",
+      deviceId: device.id,
+    });
 
-    // Coming back in needs no reason, so the scan alone completes it.
-    if (last?.direction === "out") {
-      const receipt = await recordMovement({
-        learnerId: learner.id,
-        direction: "in",
-        method: "fingerprint",
-        deviceId: device.id,
-      });
-
-      await publish(doorChannel, { type: "completed", receipt });
-
-      return json({
-        ok: true,
-        action: "signed-in",
-        message: `${learner.firstName} ${learner.lastName} signed in.`,
-      } satisfies OutputType);
+    if (receipt.duplicate) {
+      return json({ ok: true, action: "ignored", message: "Second read of the same scan." } satisfies OutputType);
     }
 
-    // Going out needs a reason, so the scan only puts the learner on the tablet
-    // standing at this door — nothing is recorded until they choose one.
-    await publish(doorChannel, {
-      type: "identified",
-      learner,
-      isOut: false,
-      at: new Date().toISOString(),
-    });
+    // Shows the receipt on a tablet at this door, if one is ever placed there.
+    await publish(doorChannel, { type: "completed", receipt });
 
     return json({
       ok: true,
-      action: "identified",
-      message: `${learner.firstName} ${learner.lastName} must choose a reason at the kiosk.`,
+      action: receipt.direction === "in" ? "signed-in" : "signed-out",
+      message: `${learner.firstName} ${learner.lastName} signed ${receipt.direction}.`,
     } satisfies OutputType);
   } catch (error) {
     console.error("scanner/event_POST failed", error);

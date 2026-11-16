@@ -1,80 +1,88 @@
 import superjson from "superjson";
+import { sql } from "kysely";
 import { publish } from "@floot/realtime";
 import { db } from "../../helpers/db";
+import { deny, requireSchool } from "../../helpers/auth";
 import { channels } from "../../helpers/realtimeChannels";
 import { sendMovementSms } from "../../helpers/sendMovementSms";
 import { schema, type OutputType } from "./resolve_reason_POST.schema";
 
 /**
- * A scanner can open a sign-out without a reason (the learner walked away from
- * the tablet). The supervisor fills it in here, and the parent SMS goes out at
- * that point — never before, because the reason is what decides whether it is
- * sent at all.
+ * The scanner records a sign-out without a reason; the supervisor sets it here,
+ * for one learner or for everyone who left in a bulk exit. It also corrects a
+ * reason that was wrong. The parent SMS goes out at this point — never before,
+ * because the reason decides whether it is sent at all — and only for learners
+ * who are still out and whose parents have not been told already.
  */
 export async function handle(request: Request) {
+  const me = await requireSchool(request);
+  if (me instanceof Response) return me;
   try {
     const json = superjson.parse(await request.text());
     const input = schema.parse(json);
 
-    const movement = await db
-      .selectFrom("movements")
-      .where("id", "=", input.movementId)
-      .select(["id", "direction", "reasonId", "recordedAt", "closedByMovementId"])
-      .executeTakeFirst();
-
-    if (!movement) {
-      return new Response(superjson.stringify({ error: "That movement no longer exists." }), { status: 404 });
-    }
-    if (movement.direction !== "out") {
-      return new Response(superjson.stringify({ error: "Only a sign-out can be given a reason." }), { status: 400 });
-    }
-    if (movement.reasonId !== null) {
-      return new Response(
-        superjson.stringify({ error: "That sign-out already has a reason. Parents were notified at the time." }),
-        { status: 409 },
-      );
-    }
-
     const reason = await db
       .selectFrom("reasons")
       .where("id", "=", input.reasonId)
+      .where("schoolId", "=", me.schoolId)
       .select(["id", "label", "expectedMinutes", "isActive"])
       .executeTakeFirst();
 
-    if (!reason) {
-      return new Response(superjson.stringify({ error: "That reason no longer exists." }), { status: 404 });
-    }
-    if (!reason.isActive) {
-      return new Response(
-        superjson.stringify({ error: `"${reason.label}" is no longer available.` }),
-        { status: 400 },
-      );
-    }
+    if (!reason) return deny(404, "That reason no longer exists.");
+    if (!reason.isActive) return deny(400, `"${reason.label}" is no longer available.`);
 
-    const recordedAt = new Date(movement.recordedAt);
-    const expectedReturnAt =
-      reason.expectedMinutes != null
-        ? new Date(recordedAt.getTime() + reason.expectedMinutes * 60_000)
-        : null;
+    // Anything in the list that is not a sign-out of one of this user's learners is left alone.
+    const mine = await db
+      .selectFrom("movements")
+      .innerJoin("learners", "learners.id", "movements.learnerId")
+      .where("movements.id", "in", input.movementIds)
+      .where("movements.direction", "=", "out")
+      .where("learners.hostelId", "in", me.hostelIds)
+      .select("movements.id")
+      .execute();
+    const ids = mine.map((m) => m.id);
+    if (ids.length === 0) return deny(404, "Those sign-outs no longer exist.");
 
     await db
       .updateTable("movements")
-      .set({ reasonId: reason.id, reasonLabel: reason.label, expectedReturnAt })
-      .where("id", "=", movement.id)
+      .set({
+        reasonId: reason.id,
+        reasonLabel: reason.label,
+        expectedReturnAt:
+          reason.expectedMinutes != null
+            ? sql<Date>`recorded_at + make_interval(mins => ${reason.expectedMinutes})`
+            : null,
+        reasonSetByUserId: me.userId,
+      })
+      .where("id", "in", ids)
       .execute();
 
-    const sms = await sendMovementSms(movement.id);
+    // The reasons are saved; one failed SMS must not hide that from the supervisor.
+    let smsSent = 0;
+    let smsFailed = 0;
+    for (const id of ids) {
+      try {
+        const sms = await sendMovementSms(id);
+        smsSent += sms.sent;
+        smsFailed += sms.failed;
+      } catch (error) {
+        console.error(`admin/resolve_reason: SMS for movement ${id} failed`, error);
+        smsFailed += 1;
+      }
+    }
 
-    await publish(channels.board(), { type: "movement", movementId: movement.id, direction: "out" });
+    await publish(channels.board(me.schoolId), { type: "movement", direction: "out" });
 
     return new Response(
-      superjson.stringify({ movementId: movement.id, reasonLabel: reason.label, sms } satisfies OutputType),
+      superjson.stringify({
+        updated: ids.length,
+        reasonLabel: reason.label,
+        smsSent,
+        smsFailed,
+      } satisfies OutputType),
     );
   } catch (error) {
     console.error("admin/resolve_reason_POST failed", error);
-    return new Response(
-      superjson.stringify({ error: error instanceof Error ? error.message : "Could not set that reason." }),
-      { status: 400 },
-    );
+    return deny(400, error instanceof Error ? error.message : "Could not set that reason.");
   }
 }

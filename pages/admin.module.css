@@ -93,11 +93,216 @@
   flex-wrap: wrap;
 }
 
+.reasonPicker + .reasonPicker {
+  margin-top: var(--spacing-3);
+}
+
 .reasonSelect {
   height: 3rem;
   font-size: 1.0625rem;
   min-width: 18rem;
   flex: 1;
+}
+
+.noteInput {
+  height: 3rem;
+  font-size: 1.0625rem;
+  min-width: 18rem;
+  flex: 2;
+}
+
+.whenInput {
+  height: 3rem;
+  font-size: 1.0625rem;
+  width: auto;
+  min-width: 14rem;
+}
+
+.flagHelp {
+  margin: 0 0 var(--spacing-3);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+  max-width: 68ch;
+}
+
+/* ---------- needs a reason / to review ---------- */
+
+.queue,
+.flags {
+  display: grid;
+  gap: var(--spacing-3);
+  padding: var(--spacing-4);
+  margin-bottom: var(--spacing-4);
+}
+
+.queue {
+  border-color: hsl(var(--se-orange-500) / 0.45);
+}
+
+.flags {
+  border-color: hsl(var(--se-red-500) / 0.45);
+}
+
+.queueHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-4);
+  flex-wrap: wrap;
+}
+
+.queueTitle {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  font-family: var(--font-family-heading);
+  font-size: 1.25rem;
+}
+
+.queueCount,
+.flagCount {
+  min-width: 1.75rem;
+  padding: 0.1rem var(--spacing-2);
+  border-radius: var(--radius-full);
+  font-family: var(--font-family-monospace);
+  font-size: 0.875rem;
+  text-align: center;
+  color: var(--warning-foreground);
+  background: var(--warning);
+}
+
+.flagCount {
+  color: var(--error-foreground);
+  background: var(--error);
+}
+
+.queueAll {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  min-height: 2.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Columns, so a whole school leaving in the morning fits without a long scroll. */
+.queueList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: var(--spacing-1) var(--spacing-4);
+  max-height: 21rem;
+  overflow-y: auto;
+}
+
+.queueRow {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    "tick name time"
+    "tick meta time";
+  align-items: center;
+  column-gap: var(--spacing-3);
+  min-height: 3rem;
+  padding: var(--spacing-1) var(--spacing-2);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.queueRow:hover {
+  background: var(--muted);
+}
+
+.queueRow > :first-child {
+  grid-area: tick;
+}
+
+.queueName {
+  grid-area: name;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.queueMeta {
+  grid-area: meta;
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+}
+
+.queueTime {
+  grid-area: time;
+  font-family: var(--font-family-monospace);
+  font-variant-numeric: tabular-nums;
+  font-size: 1rem;
+}
+
+.queueBar {
+  display: grid;
+  gap: var(--spacing-2);
+  padding-top: var(--spacing-3);
+  border-top: 1px solid var(--border);
+}
+
+.queueHint {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--muted-foreground);
+}
+
+.queueReasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+}
+
+.flagList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--spacing-1);
+}
+
+.flagRow {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-2) var(--spacing-4);
+  min-height: 3rem;
+  padding: var(--spacing-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.flagRow:hover,
+.flagRow:focus-visible {
+  background: var(--muted);
+}
+
+.flagIcon {
+  width: 1.15rem;
+  height: 1.15rem;
+  color: var(--error);
+  flex-shrink: 0;
+}
+
+.flagWhat {
+  font-size: 1rem;
+  color: var(--error);
+  font-weight: 600;
 }
 
 .noGuardians {

@@ -1,10 +1,13 @@
 import superjson from "superjson";
 import { db } from "../../helpers/db";
+import { pickHostel, requireSchool } from "../../helpers/auth";
 import { schema, type OutputType } from "./door_save_POST.schema";
 
 const newToken = () => crypto.randomUUID().replace(/-/g, "");
 
 export async function handle(request: Request) {
+  const me = await requireSchool(request, { statedgeOnly: true });
+  if (me instanceof Response) return me;
   try {
     const json = superjson.parse(await request.text());
     const input = schema.parse(json);
@@ -14,6 +17,7 @@ export async function handle(request: Request) {
       location: input.location || null,
       externalId: input.externalId || null,
       isActive: input.isActive,
+      ...(input.hostelId != null || !input.id ? { hostelId: pickHostel(me, input.hostelId) } : {}),
     };
 
     if (input.id) {
@@ -21,6 +25,7 @@ export async function handle(request: Request) {
         .updateTable("devices")
         .set(input.rotateToken ? { ...base, webhookToken: newToken() } : base)
         .where("id", "=", input.id)
+        .where("hostelId", "in", me.hostelIds)
         .returning(["id", "webhookToken"])
         .executeTakeFirst();
 
@@ -34,7 +39,7 @@ export async function handle(request: Request) {
 
     const created = await db
       .insertInto("devices")
-      .values({ ...base, webhookToken: newToken() })
+      .values({ ...base, hostelId: pickHostel(me, input.hostelId), webhookToken: newToken() })
       .returning(["id", "webhookToken"])
       .executeTakeFirstOrThrow();
 

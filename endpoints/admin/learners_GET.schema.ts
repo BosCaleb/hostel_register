@@ -15,6 +15,7 @@ export type GuardianRow = {
 
 export type LearnerRow = {
   id: number;
+  hostelId: number;
   code: string;
   firstName: string;
   lastName: string;

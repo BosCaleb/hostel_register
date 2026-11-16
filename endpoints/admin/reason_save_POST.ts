@@ -1,8 +1,11 @@
 import superjson from "superjson";
 import { db } from "../../helpers/db";
+import { requireSchool } from "../../helpers/auth";
 import { schema, type OutputType } from "./reason_save_POST.schema";
 
 export async function handle(request: Request) {
+  const me = await requireSchool(request);
+  if (me instanceof Response) return me;
   try {
     const json = superjson.parse(await request.text());
     const input = schema.parse(json);
@@ -14,31 +17,30 @@ export async function handle(request: Request) {
       expectedMinutes: input.expectedMinutes ?? null,
       sortOrder: input.sortOrder,
       isActive: input.isActive,
+      autoDays: input.autoDays || null,
+      autoStart: input.autoStart || null,
+      autoEnd: input.autoEnd || null,
     };
 
-    let id: number;
+    const saved = input.id
+      ? await db
+          .updateTable("reasons")
+          .set(values)
+          .where("id", "=", input.id)
+          .where("schoolId", "=", me.schoolId)
+          .returning("id")
+          .executeTakeFirst()
+      : await db
+          .insertInto("reasons")
+          .values({ ...values, schoolId: me.schoolId })
+          .returning("id")
+          .executeTakeFirst();
 
-    if (input.id) {
-      const updated = await db
-        .updateTable("reasons")
-        .set(values)
-        .where("id", "=", input.id)
-        .returning("id")
-        .executeTakeFirst();
-      if (!updated) {
-        return new Response(superjson.stringify({ error: "That reason no longer exists." }), { status: 404 });
-      }
-      id = updated.id;
-    } else {
-      const created = await db
-        .insertInto("reasons")
-        .values(values)
-        .returning("id")
-        .executeTakeFirstOrThrow();
-      id = created.id;
+    if (!saved) {
+      return new Response(superjson.stringify({ error: "That reason no longer exists." }), { status: 404 });
     }
 
-    return new Response(superjson.stringify({ id } satisfies OutputType));
+    return new Response(superjson.stringify({ id: saved.id } satisfies OutputType));
   } catch (error) {
     console.error("admin/reason_save_POST failed", error);
     return new Response(

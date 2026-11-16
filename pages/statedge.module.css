@@ -1,0 +1,124 @@
+.page {
+  position: relative;
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-family-base);
+}
+
+.container {
+  position: relative;
+  z-index: 1;
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: var(--spacing-6) var(--spacing-4) var(--spacing-12);
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-4);
+  margin-bottom: var(--spacing-6);
+}
+
+.logo {
+  height: 2rem;
+  width: auto;
+}
+
+.empty {
+  margin: 0;
+  padding: var(--spacing-4) 0;
+  color: var(--muted-foreground);
+  font-size: 1rem;
+}
+
+.tagMuted {
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--muted-foreground);
+}
+
+.plainList {
+  list-style: none;
+  margin: 0 0 var(--spacing-3);
+  padding: 0;
+}
+
+.plainRow {
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  font-size: 1.0625rem;
+  border-bottom: 1px solid hsl(var(--se-border) / 0.35);
+}
+
+.inlineForm {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  flex-wrap: wrap;
+}
+
+.container input {
+  box-sizing: border-box;
+}
+
+.inlineForm input {
+  height: 3rem;
+  font-size: 1.0625rem;
+  min-width: 16rem;
+  flex: 1;
+}
+
+.userRow {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-1) var(--spacing-4);
+  min-height: 3.25rem;
+  padding: var(--spacing-2) 0;
+  border: 0;
+  border-bottom: 1px solid hsl(var(--se-border) / 0.35);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.userRow:hover,
+.userRow:focus-visible {
+  background: var(--muted);
+}
+
+.userName {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  min-width: 10rem;
+}
+
+.userMeta {
+  font-size: 0.9375rem;
+  color: var(--muted-foreground);
+  flex: 1;
+  min-width: 8rem;
+  overflow-wrap: anywhere;
+}
+
+.formActions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  flex-wrap: wrap;
+  margin-top: var(--spacing-3);
+}
+
+.userForm {
+  display: grid;
+  gap: var(--spacing-3);
+  padding-top: var(--spacing-3);
+}

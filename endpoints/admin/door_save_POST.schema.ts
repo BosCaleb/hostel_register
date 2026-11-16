@@ -3,6 +3,8 @@ import superjson from "superjson";
 
 export const schema = z.object({
   id: z.number().int().positive().nullable().optional(),
+  /** Needed only when the school has more than one hostel. */
+  hostelId: z.number().int().positive().nullable().optional(),
   name: z.string().trim().min(1, "A name is required.").max(80),
   location: z.string().trim().max(120).nullable().optional(),
   externalId: z.string().trim().max(120).nullable().optional(),

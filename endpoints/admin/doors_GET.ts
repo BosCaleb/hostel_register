@@ -1,25 +1,23 @@
 import superjson from "superjson";
 import { db } from "../../helpers/db";
+import { requireSchool } from "../../helpers/auth";
 import type { AdminDoor, OutputType } from "./doors_GET.schema";
 
+// Doors carry the scanner's secret address, so only StatEdge sets them up.
 export async function handle(request: Request) {
+  const me = await requireSchool(request, { statedgeOnly: true });
+  if (me instanceof Response) return me;
   try {
     const rows = await db
       .selectFrom("devices")
       .leftJoin("movements", "movements.deviceId", "devices.id")
-      .groupBy([
-        "devices.id",
-        "devices.name",
-        "devices.location",
-        "devices.externalId",
-        "devices.webhookToken",
-        "devices.isActive",
-        "devices.lastSeenAt",
-      ])
+      .where("devices.hostelId", "in", me.hostelIds)
+      .groupBy("devices.id")
       .orderBy("devices.isActive", "desc")
       .orderBy("devices.id", "asc")
       .select(({ fn }) => [
         "devices.id",
+        "devices.hostelId",
         "devices.name",
         "devices.location",
         "devices.externalId",
@@ -31,12 +29,7 @@ export async function handle(request: Request) {
       .execute();
 
     const doors: AdminDoor[] = rows.map((r) => ({
-      id: r.id,
-      name: r.name,
-      location: r.location,
-      externalId: r.externalId,
-      webhookToken: r.webhookToken,
-      isActive: r.isActive,
+      ...r,
       lastSeenAt: r.lastSeenAt ? new Date(r.lastSeenAt) : null,
       eventCount: Number(r.eventCount ?? 0),
     }));

@@ -6,6 +6,7 @@ import { Check, CircleAlert, Copy, DoorOpen, ExternalLink, Plus, RefreshCw } fro
 import { Badge } from "../components/Badge";
 import { Button } from "../components/Button";
 import { Input } from "../components/Input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/Select";
 import { Skeleton } from "../components/Skeleton";
 import { Switch } from "../components/Switch";
 import { GlassPanel } from "../components/GlassPanel";
@@ -26,10 +27,13 @@ import {
 import { getAdminDoors, type AdminDoor } from "../endpoints/admin/doors_GET.schema";
 import { postDoorSave, type InputType as DoorInput } from "../endpoints/admin/door_save_POST.schema";
 import { hostelTime } from "../helpers/hostelTime";
+import { useMe } from "../helpers/useMe";
 import styles from "./admin.doors.module.css";
 
 type Draft = {
   id: number | null;
+  /** A hostel id as text; "" until one is chosen. Only asked for when there is more than one. */
+  hostel: string;
   name: string;
   location: string;
   externalId: string;
@@ -39,6 +43,7 @@ type Draft = {
 
 const emptyDraft = (): Draft => ({
   id: null,
+  hostel: "",
   name: "",
   location: "",
   externalId: "",
@@ -48,6 +53,7 @@ const emptyDraft = (): Draft => ({
 
 const toDraft = (door: AdminDoor): Draft => ({
   id: door.id,
+  hostel: String(door.hostelId),
   name: door.name,
   location: door.location ?? "",
   externalId: door.externalId ?? "",
@@ -80,6 +86,7 @@ const CopyLine = ({ value, label }: { value: string; label: string }) => {
 
 const AdminDoorsPage = () => {
   const queryClient = useQueryClient();
+  const hostels = useMe().data?.me?.hostels ?? [];
   const [selectedId, setSelectedId] = useState<number | "new" | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
 
@@ -119,6 +126,7 @@ const AdminDoorsPage = () => {
     try {
       const result = await saveMutation.mutateAsync({
         id: draft.id,
+        hostelId: draft.hostel ? Number(draft.hostel) : null,
         name: draft.name.trim(),
         location: draft.location.trim() || null,
         externalId: draft.externalId.trim() || null,
@@ -318,6 +326,22 @@ const AdminDoorsPage = () => {
               )}
 
               <DetailSection title="Door settings">
+                {hostels.length > 1 && (
+                  <DetailField label="Hostel" hint="Only learners of this hostel are recognised at this door.">
+                    <Select value={draft.hostel} onValueChange={(hostel) => setDraft({ ...draft, hostel })}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Choose a hostel" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {hostels.map((h) => (
+                          <SelectItem key={h.id} value={String(h.id)}>
+                            {h.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </DetailField>
+                )}
                 <DetailField label="Name" hint="What staff call this door.">
                   <Input
                     value={draft.name}
@@ -382,7 +406,9 @@ const AdminDoorsPage = () => {
                 <Button
                   size="lg"
                   onClick={() => void save()}
-                  disabled={!draft.name.trim() || saveMutation.isPending}
+                  disabled={
+                    !draft.name.trim() || (hostels.length > 1 && !draft.hostel) || saveMutation.isPending
+                  }
                 >
                   {saveMutation.isPending ? "Saving…" : "Save changes"}
                 </Button>

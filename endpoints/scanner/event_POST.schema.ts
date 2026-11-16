@@ -16,6 +16,6 @@ export type InputType = z.infer<typeof schema>;
 
 export type OutputType = {
   ok: boolean;
-  action: "identified" | "signed-in" | "ignored";
+  action: "signed-out" | "signed-in" | "ignored";
   message: string;
 };

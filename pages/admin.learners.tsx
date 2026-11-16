@@ -14,6 +14,7 @@ import {
 import { Badge } from "../components/Badge";
 import { Button } from "../components/Button";
 import { Input } from "../components/Input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/Select";
 import { Skeleton } from "../components/Skeleton";
 import { Switch } from "../components/Switch";
 import { GlassPanel } from "../components/GlassPanel";
@@ -35,6 +36,7 @@ import {
   postLearnerSave,
   type InputType as LearnerInput,
 } from "../endpoints/admin/learner_save_POST.schema";
+import { useMe } from "../helpers/useMe";
 import styles from "./admin.learners.module.css";
 
 type GuardianDraft = {
@@ -47,6 +49,8 @@ type GuardianDraft = {
 
 type Draft = {
   id: number | null;
+  /** A hostel id as text; "" until one is chosen. Only asked for when there is more than one. */
+  hostel: string;
   code: string;
   firstName: string;
   lastName: string;
@@ -67,6 +71,7 @@ const blankGuardian = (): GuardianDraft => ({
 
 const emptyDraft = (): Draft => ({
   id: null,
+  hostel: "",
   code: "",
   firstName: "",
   lastName: "",
@@ -79,6 +84,7 @@ const emptyDraft = (): Draft => ({
 
 const toDraft = (learner: LearnerRow): Draft => ({
   id: learner.id,
+  hostel: String(learner.hostelId),
   code: learner.code,
   firstName: learner.firstName,
   lastName: learner.lastName,
@@ -99,6 +105,7 @@ const toDraft = (learner: LearnerRow): Draft => ({
 
 const AdminLearnersPage = () => {
   const queryClient = useQueryClient();
+  const hostels = useMe().data?.me?.hostels ?? [];
   const [search, setSearch] = useState("");
   const [selectedId, setSelectedId] = useState<number | "new" | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -173,6 +180,7 @@ const AdminLearnersPage = () => {
     try {
       const result = await saveMutation.mutateAsync({
         id: draft.id,
+        hostelId: draft.hostel ? Number(draft.hostel) : null,
         code: draft.code.trim(),
         firstName: draft.firstName.trim(),
         lastName: draft.lastName.trim(),
@@ -191,7 +199,10 @@ const AdminLearnersPage = () => {
   };
 
   const canSave =
-    Boolean(draft?.code.trim()) && Boolean(draft?.firstName.trim()) && Boolean(draft?.lastName.trim());
+    Boolean(draft?.code.trim()) &&
+    Boolean(draft?.firstName.trim()) &&
+    Boolean(draft?.lastName.trim()) &&
+    (hostels.length <= 1 || Boolean(draft?.hostel));
 
   const noContactCount = learners.filter(
     (l) => l.isActive && l.guardians.filter((g) => g.receivesSms).length === 0,
@@ -331,6 +342,22 @@ const AdminLearnersPage = () => {
               </DetailSection>
 
               <DetailSection title="At the hostel">
+                {hostels.length > 1 && (
+                  <DetailField label="Hostel">
+                    <Select value={draft.hostel} onValueChange={(hostel) => setDraft({ ...draft, hostel })}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Choose a hostel" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {hostels.map((h) => (
+                          <SelectItem key={h.id} value={String(h.id)}>
+                            {h.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </DetailField>
+                )}
                 <FieldGrid columns={3}>
                   <DetailField label="Kiosk code" hint="4 digits works best on the keypad.">
                     <Input
@@ -476,7 +503,8 @@ const AdminLearnersPage = () => {
                 </Button>
                 {!canSave && (
                   <span className={styles.saveHint}>
-                    A first name, last name and kiosk code are needed before this can be saved.
+                    A first name, last name{hostels.length > 1 ? ", hostel" : ""} and kiosk code are needed
+                    before this can be saved.
                   </span>
                 )}
               </DetailActions>

@@ -21,6 +21,7 @@ import { StatEdgeMark } from "../components/StatEdgeMark";
 import { useRealtimeChannel } from "../components/FlootRealtimeProvider";
 import { channels } from "../helpers/realtimeChannels";
 import { hostelTime } from "../helpers/hostelTime";
+import { useMe } from "../helpers/useMe";
 import { getReasons, type ReasonOption } from "../endpoints/reasons_GET.schema";
 import { getDoors } from "../endpoints/doors_GET.schema";
 import { postKioskIdentify } from "../endpoints/kiosk/identify_POST.schema";
@@ -56,6 +57,12 @@ const greetingFor = (date: Date) => {
 const KioskPage = () => {
   const [searchParams] = useSearchParams();
   const doorParam = searchParams.get("door");
+
+  // The kiosk shows learners, so a signed-in staff member has to open it first.
+  const signedOut = useMe().data?.me === null;
+  useEffect(() => {
+    if (signedOut) window.location.replace("/login");
+  }, [signedOut]);
 
   const [now, setNow] = useState(() => new Date());
   const [stage, setStage] = useState<Stage>("idle");

@@ -1,13 +1,19 @@
 import superjson from "superjson";
 import { db } from "../../helpers/db";
+import { requireSchool } from "../../helpers/auth";
 import { schema, type OutputType } from "./identify_POST.schema";
 
 export async function handle(request: Request) {
+  const me = await requireSchool(request);
+  if (me instanceof Response) return me;
   try {
     const json = superjson.parse(await request.text());
     const input = schema.parse(json);
 
-    let query = db.selectFrom("learners").where("isActive", "=", true);
+    let query = db
+      .selectFrom("learners")
+      .where("hostelId", "in", me.hostelIds)
+      .where("isActive", "=", true);
 
     if (input.fingerprintId) {
       query = query.where("fingerprintId", "=", input.fingerprintId);

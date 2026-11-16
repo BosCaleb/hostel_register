@@ -26,6 +26,9 @@ services:
       - "3000:3000"
     environment:
       FLOOT_DATABASE_URL: postgres://hostel:hostel@db:5432/hostel
+      # First StatEdge admin, read from .env (see .env.example).
+      STATEDGE_ADMIN_EMAIL: ${STATEDGE_ADMIN_EMAIL:-}
+      STATEDGE_ADMIN_PASSWORD: ${STATEDGE_ADMIN_PASSWORD:-}
       # Optional SMS credentials, read from .env if present.
       TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
       TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}

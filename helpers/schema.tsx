@@ -15,6 +15,8 @@ export type MovementMethod = "code" | "fingerprint" | "manual";
 
 export type SmsStatus = "failed" | "queued" | "sent" | "skipped";
 
+export type UserRole = "school" | "statedge_admin";
+
 export type Timestamp = ColumnType<Date, Date | string, Date | string>;
 
 export interface AppSettings {
@@ -26,6 +28,7 @@ export interface AppSettings {
 export interface Devices {
   createdAt: Generated<Timestamp>;
   externalId: string | null;
+  hostelId: number;
   id: Generated<number>;
   isActive: Generated<boolean>;
   lastSeenAt: Timestamp | null;
@@ -50,6 +53,7 @@ export interface Learners {
   fingerprintId: string | null;
   firstName: string;
   grade: number | null;
+  hostelId: number;
   house: string | null;
   id: Generated<number>;
   isActive: Generated<boolean>;
@@ -69,10 +73,18 @@ export interface Movements {
   note: string | null;
   reasonId: number | null;
   reasonLabel: string | null;
+  reasonSetByUserId: number | null;
   recordedAt: Generated<Timestamp>;
+  recordedByUserId: number | null;
+  reviewedAt: Timestamp | null;
+  reviewedByUserId: number | null;
+  reviewNote: string | null;
 }
 
 export interface Reasons {
+  autoDays: string | null;
+  autoEnd: string | null;
+  autoStart: string | null;
   createdAt: Generated<Timestamp>;
   description: string | null;
   expectedMinutes: number | null;
@@ -80,6 +92,7 @@ export interface Reasons {
   isActive: Generated<boolean>;
   label: string;
   notifyParents: Generated<boolean>;
+  schoolId: number;
   sortOrder: Generated<number>;
 }
 
@@ -97,14 +110,56 @@ export interface SmsMessages {
   toPhone: string;
 }
 
+export interface Hostels {
+  createdAt: Generated<Timestamp>;
+  id: Generated<number>;
+  name: string;
+  schoolId: number;
+}
+
+export interface Schools {
+  createdAt: Generated<Timestamp>;
+  defaultMaxAwayMinutes: Generated<number>;
+  id: Generated<number>;
+  isActive: Generated<boolean>;
+  name: string;
+}
+
+export interface Sessions {
+  actingSchoolId: number | null;
+  createdAt: Generated<Timestamp>;
+  expiresAt: Timestamp;
+  tokenHash: string;
+  userId: number;
+}
+
+export interface Users {
+  createdAt: Generated<Timestamp>;
+  displayName: string;
+  email: string;
+  failedAttempts: Generated<number>;
+  hostelId: number | null;
+  id: Generated<number>;
+  isActive: Generated<boolean>;
+  lockedUntil: Timestamp | null;
+  mustChangePassword: Generated<boolean>;
+  passwordHash: string;
+  role: UserRole;
+  schoolId: number | null;
+}
+
 export interface DB {
   appSettings: AppSettings;
   devices: Devices;
   guardians: Guardians;
+  hostels: Hostels;
   learners: Learners;
   movements: Movements;
   reasons: Reasons;
+  schools: Schools;
+  sessions: Sessions;
   smsMessages: SmsMessages;
+  users: Users;
 }
 
 

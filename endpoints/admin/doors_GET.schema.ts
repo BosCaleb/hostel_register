@@ -7,6 +7,7 @@ export type InputType = z.infer<typeof schema>;
 
 export type AdminDoor = {
   id: number;
+  hostelId: number;
   name: string;
   location: string | null;
   externalId: string | null;

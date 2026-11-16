@@ -1,9 +1,12 @@
 import superjson from "superjson";
 import { db } from "../../helpers/db";
 import { normalizePhone } from "../../helpers/normalizePhone";
+import { pickHostel, requireSchool } from "../../helpers/auth";
 import { schema, type OutputType } from "./learner_save_POST.schema";
 
 export async function handle(request: Request) {
+  const me = await requireSchool(request);
+  if (me instanceof Response) return me;
   try {
     const json = superjson.parse(await request.text());
     const input = schema.parse(json);
@@ -28,6 +31,8 @@ export async function handle(request: Request) {
       fingerprintId: input.fingerprintId || null,
       isActive: input.isActive,
       updatedAt: new Date(),
+      // An existing learner stays in their hostel unless another one is chosen.
+      ...(input.hostelId != null || !input.id ? { hostelId: pickHostel(me, input.hostelId) } : {}),
     };
 
     const learnerId = await db.transaction().execute(async (trx) => {
@@ -38,6 +43,7 @@ export async function handle(request: Request) {
           .updateTable("learners")
           .set(values)
           .where("id", "=", input.id)
+          .where("hostelId", "in", me.hostelIds)
           .returning("id")
           .executeTakeFirst();
         if (!updated) throw new Error("That learner no longer exists.");
@@ -45,7 +51,7 @@ export async function handle(request: Request) {
       } else {
         const created = await trx
           .insertInto("learners")
-          .values(values)
+          .values({ ...values, hostelId: pickHostel(me, input.hostelId) })
           .returning("id")
           .executeTakeFirstOrThrow();
         id = created.id;
