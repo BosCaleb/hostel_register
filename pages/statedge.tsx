@@ -187,12 +187,13 @@ const StatedgeConsolePage = () => {
       <div className={styles.container}>
         <header className={styles.topBar}>
           <StatEdgeMark variant="lockup" className={styles.logo} />
-          <Button variant="outline" size="sm" onClick={() => void signOut()}>
+          <Button variant="outline" size="md" onClick={() => void signOut()}>
             <LogOut />
             Sign out
           </Button>
         </header>
 
+        <main>
         <SectionHead
           eyebrow="StatEdge"
           title="Schools"
@@ -442,6 +443,7 @@ const StatedgeConsolePage = () => {
             </SplitDetail>
           )}
         </SplitView>
+        </main>
       </div>
     </div>
   );

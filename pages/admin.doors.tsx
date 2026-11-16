@@ -251,11 +251,11 @@ const AdminDoorsPage = () => {
               {selectedDoor ? (
                 <>
                   <DetailSection title="Connect this door">
-                    <StepBlock step={1} title="paste this into the scanner">
+                    <StepBlock step={1} title="connect the scanner through the hostel bridge">
                       <p className={styles.stepText}>
-                        On the Hikvision unit, open <strong>Network &rarr; HTTP Listening</strong> (some
-                        firmware calls it <strong>Event Receiver</strong>) and paste this whole address
-                        into the URL or destination box. Leave every other setting as it is.
+                        The DS-K1T804AMF cannot send to the internet itself. An always-on computer at the
+                        hostel reads its scans and forwards them here. Give that computer this address as its
+                        <strong> --forward</strong> value, together with the scanner&rsquo;s IP address.
                       </p>
                       <CopyLine value={webhookUrl(selectedDoor)} label="Copy the scanner address" />
                       <p className={styles.stepWarn}>
@@ -264,10 +264,11 @@ const AdminDoorsPage = () => {
                       </p>
                     </StepBlock>
 
-                    <StepBlock step={2} title="the tablet at this door opens">
+                    <StepBlock step={2} title="optional: a tablet at this door">
                       <p className={styles.stepText}>
-                        On the tablet standing at this door, open this address and leave it on screen. It
-                        is the page that asks a learner for their reason when they scan out.
+                        Not needed: scans record by themselves and reasons are set on the live board. A
+                        tablet showing this address only lets a learner see their scan and type their code
+                        if the scanner is down.
                       </p>
                       <CopyLine value={kioskUrl(selectedDoor)} label="Copy the tablet address" />
                       {!selectedDoor.externalId && (

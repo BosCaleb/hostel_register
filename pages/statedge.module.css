@@ -62,10 +62,6 @@
   flex-wrap: wrap;
 }
 
-.container input {
-  box-sizing: border-box;
-}
-
 .inlineForm input {
   height: 3rem;
   font-size: 1.0625rem;

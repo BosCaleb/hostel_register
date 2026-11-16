@@ -243,7 +243,7 @@ const AdminBoardPage = () => {
 
   const reasonSelect = (value: string, onChange: (value: string) => void, placeholder: string) => (
     <Select value={value} onValueChange={onChange}>
-      <SelectTrigger className={styles.reasonSelect}>
+      <SelectTrigger className={styles.reasonSelect} aria-label={placeholder}>
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent>

@@ -45,7 +45,6 @@
 }
 
 .form input {
-  box-sizing: border-box;
   height: 3rem;
   font-size: 1.0625rem;
 }

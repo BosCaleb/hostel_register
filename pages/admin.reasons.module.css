@@ -117,10 +117,6 @@
   margin-bottom: var(--spacing-3);
 }
 
-.timeInput {
-  box-sizing: border-box;
-}
-
 .dayPick {
   display: inline-flex;
   align-items: center;

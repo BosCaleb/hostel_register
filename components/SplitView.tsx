@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useId } from "react";
 import styles from "./SplitView.module.css";
 
 /**
@@ -116,7 +116,9 @@ export const SplitDetail = ({
         {actions && <div className={styles.paneActions}>{actions}</div>}
       </header>
     )}
-    <div className={styles.detailScroll}>{children}</div>
+    <div className={styles.detailScroll} tabIndex={0}>
+      {children}
+    </div>
   </section>
 );
 
@@ -214,11 +216,19 @@ export const ToggleRow = ({
   /** Reads the state in words beside the control, for people who don't read switches. */
   checked?: boolean;
   children: React.ReactNode;
-}) => (
+}) => {
+  const id = useId();
+  const control = React.isValidElement<Record<string, unknown>>(children)
+    ? React.cloneElement(children, {
+        "aria-labelledby": `${id}-label`,
+        ...(hint ? { "aria-describedby": `${id}-hint` } : {}),
+      })
+    : children;
+  return (
   <div className={styles.toggleRow}>
     <div className={styles.toggleText}>
-      <span className={styles.fieldLabel}>{label}</span>
-      {hint && <span className={styles.fieldHint}>{hint}</span>}
+      <span id={`${id}-label`} className={styles.fieldLabel}>{label}</span>
+      {hint && <span id={`${id}-hint`} className={styles.fieldHint}>{hint}</span>}
     </div>
     <div className={styles.toggleControl}>
       {checked !== undefined && (
@@ -226,10 +236,11 @@ export const ToggleRow = ({
           {checked ? "Yes" : "No"}
         </span>
       )}
-      {children}
+      {control}
     </div>
   </div>
-);
+  );
+};
 
 /** A numbered instruction block — the doors screen leans on this. */
 export const StepBlock = ({

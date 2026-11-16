@@ -42,14 +42,14 @@
 }
 
 .rowAway {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: var(--tracking-wide);
   color: var(--muted-foreground);
 }
 
 .rowAwayOverdue {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: var(--tracking-wide);
   color: var(--error);
@@ -182,7 +182,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--spacing-2);
-  min-height: 2.75rem;
+  min-height: 44px;
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
@@ -350,13 +350,14 @@
 
 .guardianRel {
   font-family: var(--font-family-monospace);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: var(--tracking-wide);
   color: var(--muted-foreground);
 }
 
 .guardianPhone {
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   gap: var(--spacing-2);

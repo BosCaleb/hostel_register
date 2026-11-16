@@ -1,5 +1,6 @@
 @layer base {
   .input {
+    box-sizing: border-box;
     font-family: var(--font-family-base);
     font-size: 0.9375rem;
     line-height: 1.5;

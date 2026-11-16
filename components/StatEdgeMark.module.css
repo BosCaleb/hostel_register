@@ -50,7 +50,7 @@
 
 .poweredLabel {
   font-family: var(--font-family-monospace);
-  font-size: 0.5625rem;
+  font-size: 0.75rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: var(--tracking-wide);

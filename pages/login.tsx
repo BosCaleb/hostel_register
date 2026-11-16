@@ -72,7 +72,7 @@ const LoginPage = () => {
   const changing = Boolean(me?.mustChangePassword);
 
   return (
-    <div className={styles.page}>
+    <main className={styles.page}>
       <Helmet>
         <title>Sign in · Hostel Register</title>
       </Helmet>
@@ -162,7 +162,7 @@ const LoginPage = () => {
           </form>
         )}
       </GlassPanel>
-    </div>
+    </main>
   );
 };
 

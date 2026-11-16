@@ -220,7 +220,7 @@ const KioskPage = () => {
             <span className={styles.date}>{dateLabel}</span>
           </div>
 
-          <Button asChild variant="ghost" size="icon-md" className={styles.adminLink}>
+          <Button asChild variant="ghost" size="icon-lg" className={styles.adminLink}>
             <Link to="/admin" aria-label="Supervisor area">
               <Settings2 />
             </Link>

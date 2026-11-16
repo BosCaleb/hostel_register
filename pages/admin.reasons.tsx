@@ -339,7 +339,6 @@ const AdminReasonsPage = () => {
                     <DetailField label="From">
                       <Input
                         type="time"
-                        className={styles.timeInput}
                         value={draft.autoStart}
                         onChange={(e) => setDraft({ ...draft, autoStart: e.target.value })}
                       />
@@ -347,7 +346,6 @@ const AdminReasonsPage = () => {
                     <DetailField label="Until">
                       <Input
                         type="time"
-                        className={styles.timeInput}
                         value={draft.autoEnd}
                         onChange={(e) => setDraft({ ...draft, autoEnd: e.target.value })}
                       />

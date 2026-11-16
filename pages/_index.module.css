@@ -564,7 +564,7 @@
   align-items: center;
   gap: var(--spacing-1);
   font-family: var(--font-family-monospace);
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: var(--tracking-wide);
@@ -573,7 +573,7 @@
 
 .reasonQuiet {
   font-family: var(--font-family-monospace);
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: var(--tracking-wide);
@@ -726,7 +726,7 @@
 
 .footHostel {
   font-family: var(--font-family-monospace);
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: var(--tracking-widest);
   color: var(--muted-foreground);

@@ -96,8 +96,10 @@
 
   --success: hsl(var(--se-green-500));
   --success-foreground: hsl(210 40% 98%);
-  --error: hsl(var(--se-red-500));
-  --error-foreground: hsl(210 40% 98%);
+  /* Lighter than --se-red-500 so red text reads on every navy surface (4.9:1+);
+     navy, not white, goes on top of it, as with --warning. */
+  --error: hsl(0 90% 64%);
+  --error-foreground: hsl(var(--se-navy-950));
   --warning: hsl(var(--se-orange-400));
   --warning-foreground: hsl(var(--se-navy-950));
   --info: hsl(var(--se-blue-600));
