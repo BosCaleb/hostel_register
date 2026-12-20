@@ -151,7 +151,8 @@
 }
 
 .container {
-  max-width: 1280px;
+  /* rem, not px, so the cap grows with the fluid root size in base.css. */
+  max-width: 100rem;
   margin: 0 auto;
 }
 

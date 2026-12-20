@@ -21,6 +21,19 @@
   --spacing-20: 5rem;
 }
 
+/*
+ * Fluid root size. Every size in the app is in rem, so this one line scales
+ * text, buttons, keypad and panels together with the screen:
+ *   phone ~15px · tablet ~16–17px · laptop ~17–18px · 1080p ~20px · capped 22px.
+ * Mixes width and height so a short landscape tablet does not overscale.
+ * Bounds are in rem so a user's browser text-size preference still applies.
+ */
+html {
+  font-size: clamp(0.9375rem, 0.5625rem + 0.35vw + 0.45vh, 1.375rem);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 :root {
   /* ------------------------------------------------------------------ *
    * StatEdge Design System — base palette, verbatim from tokens/colors.css.

@@ -11,7 +11,8 @@
   align-items: start;
   /* Both panes scroll internally, so the page itself does not. */
   height: calc(100svh - 11rem);
-  min-height: 34rem;
+  /* Low enough that a 768px-tall laptop at the fluid root size still fits. */
+  min-height: 28rem;
 }
 
 .pane {
